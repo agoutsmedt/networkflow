@@ -267,4 +267,7 @@ If you use `networkflow` in your research, please cite it:
 print(citation("networkflow"), style = "text")
 ```
 
+Version 0.1.0 is archived on Zenodo:
+[10.5281/zenodo.24658829](https://doi.org/10.5281/zenodo.24658829).
+
 ## References

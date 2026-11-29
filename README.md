@@ -246,6 +246,9 @@ If you use `networkflow` in your research, please cite it:
     for Projected and Dynamic Networks_. R package version 0.1.0.9000,
     <https://agoutsmedt.github.io/networkflow/>.
 
+Version 0.1.0 is archived on Zenodo:
+[10.5281/zenodo.24658829](https://doi.org/10.5281/zenodo.24658829).
+
 ## References
 
 <div id="refs" class="references csl-bib-body hanging-indent"
