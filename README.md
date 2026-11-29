@@ -49,7 +49,14 @@ hashtags they use, or to members and the boards they sit on.
 
 ## Installation
 
-You can install the development version of `networkflow` from GitHub:
+You can install the released version of `networkflow` from
+[CRAN](https://cran.r-project.org/package=networkflow):
+
+``` r
+install.packages("networkflow")
+```
+
+or the development version from GitHub:
 
 ``` r
 # install.packages("remotes")
@@ -236,8 +243,11 @@ maintained by Thomas Delcey and Aurélien Goutsmedt.
 If you use `networkflow` in your research, please cite it:
 
     Goutsmedt A, Truc A, Delcey T (2026). _networkflow: A Research Pipeline
-    for Projected and Dynamic Networks_. R package version 0.0.9.9001,
+    for Projected and Dynamic Networks_. R package version 0.1.0.9000,
     <https://agoutsmedt.github.io/networkflow/>.
+
+Version 0.1.0 is archived on Zenodo:
+[10.5281/zenodo.24658829](https://doi.org/10.5281/zenodo.24658829).
 
 ## References
 
