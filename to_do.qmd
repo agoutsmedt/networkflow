@@ -250,3 +250,89 @@ Scripts in `bench/verification/`.
   window, or a warning for windows of fewer than n nodes.
 - `layout_networks()` without `node_id`: R error ("argument missing"), could
   be a cli message.
+
+## From use in socio_atproto (2026-11-10)
+
+Problems met when updating `07_build_networks.R` and `13_dynamic_networks.R`
+of socio_atproto to the current version (0.1.0.9000).
+
+### Bugs and silent failures (priority)
+
+- **`add_clusters(weights = "weight")` fails silently.** `cluster_membership()`
+  passes the string to igraph, which coerces it to `NA`: the only trace is one
+  warning "NAs introduced by coercion" per window, and the clusters are those
+  of an unweighted graph (on coupling networks, where weights carry the
+  information, the dynamic communities went from 30 to 37 in follows once
+  fixed). Meanwhile `add_node_roles(weights = )` and `add_clusters(node_weights
+  = )` take a *column name*, and the documentation of `add_node_roles()` says
+  its `weights` work "as in `add_clusters()`". Fix: accept a column name in
+  `add_clusters()` (looked up in each graph of a list, which a numeric vector
+  cannot be anyway), and abort with a cli message on anything else that is
+  not numeric of the right length. Check the other functions taking weights
+  (`layout_networks()`, backbones, `merge_dynamic_clusters()`) for the same
+  pattern, and add a test for each.
+- **Renamed arguments without deprecation.** `add_node_roles(module_col =,
+  weight_col =)` now fail with "unused arguments"; `name_merged_clusters` got
+  a deprecation warning, these did not. Add the same deprecation path (old
+  name works, `lifecycle::deprecate_warn()`), for `intertemporal_cluster_column`
+  and `list_graph` too. The renamed output column (`role_ga` -> `roles`)
+  cannot warn: say it in the error of a later function that looks for
+  `role_ga`, or keep both for one version.
+- `add_node_roles()` has `cluster_id = "dynamic_cluster_leiden"` as default,
+  while the common call follows `add_clusters()` (`cluster_leiden`): no
+  default, or the error should name the columns available.
+- `networks_to_alluv()` adds `window` with `rbindlist(idcol = "window")`: a node
+  table that already has a `window` column gives a duplicated column and an
+  obscure error downstream. Check and abort (or overwrite with a message).
+
+### `name_clusters(method = "llm")`
+
+- **Name only some clusters.** Dynamic co-repost networks gave 154 dynamic
+  clusters, most of a few nodes; naming them all took 10 minutes for labels
+  nobody reads (and `plot_alluvial()` labels only clusters above
+  `min_share_cluster`). Add `min_size` (nodes) or `min_share` (share of a
+  window, as `min_share_cluster`), or a `clusters` vector. The workaround (a
+  column with `NA` for small clusters) works but their nodes get "no_name".
+- **"no_name" for unnamed nodes.** A string that looks like a label: it is
+  drawn on maps and counted as a name. Prefer `NA` (or an argument
+  `unnamed = NA`).
+- **Export the default instructions** (`llm_default_instructions` is internal:
+  socio_atproto uses `networkflow:::`), or add `extra_instructions` appended
+  to the defaults, which is what users need most (rules for their kind of
+  nodes) without rewriting the tested prompt.
+- **Parallel requests.** One cluster at a time; `ellmer::parallel_chat_structured()`
+  with Ollama's `OLLAMA_NUM_PARALLEL` would divide the time on a local GPU.
+- **Mixed clusters.** The default rule "if the topics are mixed, name the
+  dominant one" makes a small model name a heterogeneous cluster after one
+  odd node (a cluster of general users named "geospatial tech" after a GIS
+  consultant). In socio_atproto, giving the distinctive words *with the share
+  of nodes using each* and a rule "low shares and little in common: give a
+  broad label that says so" fixed it. Consider a column helper (terms with
+  shares) and this rule as an option.
+- **Network of accounts, not documents.** The most central nodes (within-module
+  degree) of a follow network are hubs followed by everybody (platform staff),
+  not typical members: the model named an audience of politically minded users
+  "Bluesky developers" after them. The guide could warn that `order_by`
+  should pick representative nodes, and that cluster-level columns
+  (distinctive words) matter more on such networks than on article networks.
+  Giving the composition of the cluster (types of nodes) made the model
+  parrot it ("audience of..." everywhere): document as a pitfall.
+- Evaluation in socio_atproto (2026-11-10), 30 communities of four account
+  networks: a judge model saw 10 random ordinary members of a community (not
+  the nodes shown to the namer, not the terms) and picked its label among
+  all labels of the network. Right label: 4 distinctive words 20%, model
+  label (terms with shares + 10 nodes) 32%, model label + 5 most reposted
+  posts 23%; chance 13%. The judge was the namer (qwen3:8b; gemma3:12b did
+  not fit the 6 GB GPU and swapped), which favours its own labels; the model
+  label won on 8 communities, the words on 4 (not significant). So: no
+  evidence that llm labels beat the terms on such networks; top documents
+  (posts) did not help. A judge of another family and a larger sample are
+  needed before recommending the method over tf-idf in the guide.
+
+### Dynamic clusters
+
+- On fast-changing networks (co-repost by one-year windows moved by a
+  quarter), most large clusters exist in a single window: the double majority
+  rarely links them. A message from `merge_dynamic_clusters()` (share of
+  clusters living one window, median length) would flag it, and
+  `merge_diagnostics()` could suggest the threshold or the Jaccard rule.

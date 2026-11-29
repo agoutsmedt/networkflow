@@ -16,6 +16,7 @@ CLAUDE.md
 TODOLIST_DEV.md
 .vscode/
 .quarto/
+.posit/
 
 /.quarto/
 **/*.quarto_ipynb
