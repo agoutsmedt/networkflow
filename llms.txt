@@ -35,7 +35,15 @@ hashtags they use, or to members and the boards they sit on.
 
 ## Installation
 
-You can install the development version of `networkflow` from GitHub:
+You can install the released version of `networkflow` from
+[CRAN](https://cran.r-project.org/package=networkflow):
+
+``` r
+
+install.packages("networkflow")
+```
+
+or the development version from GitHub:
 
 ``` r
 
@@ -55,7 +63,8 @@ and
 [`extract_tfidf()`](https://agoutsmedt.github.io/networkflow/reference/extract_tfidf.md),
 [`textstem`](https://github.com/trinker/textstem) to lemmatise terms,
 [`backbone`](https://github.com/zpneal/backbone) for the statistical
-backbones (`method = "sdsm"`…).
+backbones (`method = "sdsm"`…), [`ellmer`](https://ellmer.tidyverse.org)
+for the labels of a language model (`name_clusters(method = "llm")`).
 
 ## A first look
 
@@ -261,9 +270,12 @@ If you use `networkflow` in your research, please cite it:
 
 ``` R
 Goutsmedt A, Truc A, Delcey T (2026). _networkflow: A Research Pipeline
-for Projected and Dynamic Networks_. R package version 0.0.9.9001,
+for Projected and Dynamic Networks_. R package version 0.1.0.9000,
 <https://agoutsmedt.github.io/networkflow/>.
 ```
+
+Version 0.1.0 is archived on Zenodo:
+[10.5281/zenodo.24658829](https://doi.org/10.5281/zenodo.24658829).
 
 ## References
 

@@ -19,8 +19,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="networkflow: a research pipeline for projected and dynamic networks">
-<meta name="description" content="Organises the study of networks built from tabular research data (articles and the references they cite, authors and their papers, accounts and what they share) as a sequence of explicit steps. It projects two-mode data (bibliographic coupling, co-citation, coupling of authors, co-authorship...) onto one-mode networks, weighted by bibliometric similarity measures or filtered by statistical backbones, for a whole corpus or one network per time window; detects communities with the igraph algorithms (Leiden, Louvain, Infomap...); links the communities of successive windows into dynamic clusters; names them with tf-idf or central nodes; characterises the roles of nodes; and draws networks and alluvial plots. Networks are tidygraph objects.">
-<meta property="og:description" content="Organises the study of networks built from tabular research data (articles and the references they cite, authors and their papers, accounts and what they share) as a sequence of explicit steps. It projects two-mode data (bibliographic coupling, co-citation, coupling of authors, co-authorship...) onto one-mode networks, weighted by bibliometric similarity measures or filtered by statistical backbones, for a whole corpus or one network per time window; detects communities with the igraph algorithms (Leiden, Louvain, Infomap...); links the communities of successive windows into dynamic clusters; names them with tf-idf or central nodes; characterises the roles of nodes; and draws networks and alluvial plots. Networks are tidygraph objects.">
+<meta name="description" content="Organises the study of networks built from tabular research data (articles and the references they cite, authors and their papers, accounts and what they share) as a sequence of explicit steps. It projects two-mode data (bibliographic coupling, co-citation, coupling of authors, co-authorship...) onto one-mode networks, weighted by bibliometric similarity measures or filtered by statistical backbones, for a whole corpus or one network per time window; detects communities with the igraph algorithms (Leiden, Louvain, Infomap...); links the communities of successive windows into dynamic clusters; names them with tf-idf, central nodes or, optionally, a language model reached through ellmer (a local model or an online service); characterises the roles of nodes; and draws networks and alluvial plots. Networks are tidygraph objects.">
+<meta property="og:description" content="Organises the study of networks built from tabular research data (articles and the references they cite, authors and their papers, accounts and what they share) as a sequence of explicit steps. It projects two-mode data (bibliographic coupling, co-citation, coupling of authors, co-authorship...) onto one-mode networks, weighted by bibliometric similarity measures or filtered by statistical backbones, for a whole corpus or one network per time window; detects communities with the igraph algorithms (Leiden, Louvain, Infomap...); links the communities of successive windows into dynamic clusters; names them with tf-idf, central nodes or, optionally, a language model reached through ellmer (a local model or an online service); characterises the roles of nodes; and draws networks and alluvial plots. Networks are tidygraph objects.">
 <meta property="og:image" content="https://agoutsmedt.github.io/networkflow/logo.png">
 </head>
 <body>
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">networkflow</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,17 +79,20 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>You can install the development version of <code>networkflow</code> from GitHub:</p>
+<p>You can install the released version of <code>networkflow</code> from <a href="https://cran.r-project.org/package=networkflow" class="external-link">CRAN</a>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"networkflow"</span><span class="op">)</span></span></code></pre></div>
+<p>or the development version from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"agoutsmedt/networkflow"</span><span class="op">)</span></span></code></pre></div>
-<p>The package imports only what the core pipeline needs. Some steps use packages that are suggested, not imported, and the function that needs one asks to install it: <a href="https://corybrunson.github.io/ggalluvial/" class="external-link"><code>ggalluvial</code></a> for <code><a href="reference/plot_alluvial.html">plot_alluvial()</a></code>, <a href="https://juliasilge.github.io/tidytext/" class="external-link"><code>tidytext</code></a> for the tf-idf names of <code><a href="reference/name_clusters.html">name_clusters()</a></code> and <code><a href="reference/extract_tfidf.html">extract_tfidf()</a></code>, <a href="https://github.com/trinker/textstem" class="external-link"><code>textstem</code></a> to lemmatise terms, <a href="https://github.com/zpneal/backbone" class="external-link"><code>backbone</code></a> for the statistical backbones (<code>method = "sdsm"</code>…).</p>
+<p>The package imports only what the core pipeline needs. Some steps use packages that are suggested, not imported, and the function that needs one asks to install it: <a href="https://corybrunson.github.io/ggalluvial/" class="external-link"><code>ggalluvial</code></a> for <code><a href="reference/plot_alluvial.html">plot_alluvial()</a></code>, <a href="https://juliasilge.github.io/tidytext/" class="external-link"><code>tidytext</code></a> for the tf-idf names of <code><a href="reference/name_clusters.html">name_clusters()</a></code> and <code><a href="reference/extract_tfidf.html">extract_tfidf()</a></code>, <a href="https://github.com/trinker/textstem" class="external-link"><code>textstem</code></a> to lemmatise terms, <a href="https://github.com/zpneal/backbone" class="external-link"><code>backbone</code></a> for the statistical backbones (<code>method = "sdsm"</code>…), <a href="https://ellmer.tidyverse.org" class="external-link"><code>ellmer</code></a> for the labels of a language model (<code>name_clusters(method = "llm")</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="a-first-look">A first look<a class="anchor" aria-label="anchor" href="#a-first-look"></a>
 </h2>
 <p>The package includes the corpus of Goutsmedt (<a href="#ref-goutsmedt2021">2021</a>): the books and articles that explained the US stagflation of the 1970s, published between 1975 and 2013, and the references they cite. <code><a href="reference/build_network.html">build_network()</a></code> links two explanations when they cite the same references (bibliographic coupling), <code><a href="reference/add_clusters.html">add_clusters()</a></code> detects groups of explanations that share a literature, and <code><a href="reference/name_clusters.html">name_clusters()</a></code> labels each group with the words that distinguish its titles.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/agoutsmedt/networkflow" class="external-link">networkflow</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">Nodes_stagflation</span>, <span class="va">source_type</span> <span class="op">==</span> <span class="st">"Stagflation"</span><span class="op">)</span></span>
@@ -176,9 +179,10 @@
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>If you use <code>networkflow</code> in your research, please cite it:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>Goutsmedt A, Truc A, Delcey <span class="fu">T</span> (<span class="dv">2026</span>). _networkflow<span class="sc">:</span> A Research Pipeline</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="cf">for</span> Projected and Dynamic Networks_. R package version <span class="dv">0</span>.<span class="dv">0</span>.<span class="fl">9.9001</span>,</span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="sc">&lt;</span>https<span class="sc">:</span><span class="er">//</span>agoutsmedt.github.io<span class="sc">/</span>networkflow<span class="sc">/</span><span class="er">&gt;</span>.</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>Goutsmedt A, Truc A, Delcey <span class="fu">T</span> (<span class="dv">2026</span>). _networkflow<span class="sc">:</span> A Research Pipeline</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="cf">for</span> Projected and Dynamic Networks_. R package version <span class="dv">0</span>.<span class="dv">1</span>.<span class="fl">0.9000</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="sc">&lt;</span>https<span class="sc">:</span><span class="er">//</span>agoutsmedt.github.io<span class="sc">/</span>networkflow<span class="sc">/</span><span class="er">&gt;</span>.</span></code></pre></div>
+<p>Version 0.1.0 is archived on Zenodo: <a href="https://doi.org/10.5281/zenodo.24658829" class="external-link">10.5281/zenodo.24658829</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -264,7 +268,11 @@ Traag, V. A., L. Waltman, and N. J. van Eck. 2019. “From Louvain to Leiden: Gu
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
+<li><a href="https://cran.r-project.org/package=networkflow" class="external-link"><img src="https://www.r-pkg.org/badges/version-last-release/networkflow" alt="CRAN Status"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
+<li><a href="https://github.com/agoutsmedt/networkflow/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/agoutsmedt/networkflow/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://cran.r-project.org/package=networkflow" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/networkflow" alt="downloads"></a></li>
+<li><a href="https://cran.r-project.org/package=networkflow" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/networkflow" alt="downloads-total"></a></li>
 </ul>
 </div>
 
