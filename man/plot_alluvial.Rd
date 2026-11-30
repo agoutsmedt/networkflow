@@ -79,7 +79,8 @@ follow the nodes from one window to the next. It can colour the clusters
 }
 \details{
 Labels are drawn with \href{https://ggrepel.slowkow.com/}{\code{ggrepel}}, which must be installed, when \code{alluv_dt}
-has a \code{label_x} column. Small clusters clutter alluvials: filtering the
+has a \code{label_x} column. Each label is placed at the centre of the block of
+its cluster, in the window chosen by \code{\link[=prepare_label_alluvial]{prepare_label_alluvial()}}. Small clusters clutter alluvials: filtering the
 table on \code{share_cluster_max} or \code{length_cluster} (see
 \code{\link[=networks_to_alluv]{networks_to_alluv()}}) before plotting keeps the main ones.
 

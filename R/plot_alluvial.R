@@ -44,7 +44,8 @@
 #'
 #' @details
 #' Labels are drawn with [`ggrepel`](https://ggrepel.slowkow.com/), which must be installed, when `alluv_dt`
-#' has a `label_x` column. Small clusters clutter alluvials: filtering the
+#' has a `label_x` column. Each label is placed at the centre of the block of
+#' its cluster, in the window chosen by [prepare_label_alluvial()]. Small clusters clutter alluvials: filtering the
 #' table on `share_cluster_max` or `length_cluster` (see
 #' [networks_to_alluv()]) before plotting keeps the main ones.
 #'
@@ -191,9 +192,6 @@ plot_alluvial <- function(alluv_dt,
       ggalluvial::geom_stratum(alpha = 1, show.legend = FALSE) +
       ggalluvial::geom_flow(show.legend = FALSE) +
       {if(! is.null(color_column)) ggplot2::scale_fill_identity()} +
-      {if("label_x" %in% colnames(alluv_dt)) ggrepel::geom_label_repel(ggplot2::aes(label = label_x),
-                                                                       stat = ggalluvial::StatStratum,
-                                                                       show.legend = FALSE, na.rm = TRUE)} +
       ggplot2::theme_minimal())
 
 
@@ -202,5 +200,49 @@ plot_alluvial <- function(alluv_dt,
     cli::cli_code(deparse(plot_alluvial, width.cutoff = 80))
   }
 
-  eval(plot_alluvial)
+  plot <- eval(plot_alluvial)
+  if ("label_x" %in% colnames(alluv_dt)) {
+    labels <- alluvial_label_positions(plot, alluv_dt, cluster_id = cluster_id,
+                                       window_column = rlang::as_string(window_column))
+    if (print_plot_code) {
+      cli::cli_inform(c("i" = "The labels are added with {.fn ggrepel::geom_label_repel} at the centre of the block of their cluster, computed from the strata of the plot."))
+    }
+    plot <- plot +
+      ggrepel::geom_label_repel(
+        data = labels,
+        ggplot2::aes(x = x, y = y, label = label_x),
+        fill = labels$fill,
+        inherit.aes = FALSE,
+        show.legend = FALSE
+      )
+  }
+  plot
+}
+
+# Position of the labels of an alluvial plot. Each label goes at the centre of
+# the block (stratum) of its cluster in the window chosen by
+# prepare_label_alluvial(). The positions are read from the strata computed by
+# ggalluvial for the plot itself: a label layer using `stat_stratum()` with the
+# labelled rows would stack the labelled blocks on their own (the label is a
+# discrete aesthetic, so each label forms its own group), and would put each
+# label at half the height of its block, whatever the blocks below it.
+alluvial_label_positions <- function(plot, alluv_dt, cluster_id, window_column) {
+  x <- y <- stratum <- label_x <- NULL
+  built <- ggplot2::ggplot_build(plot)
+  strata <- built$data[[1]]
+  windows <- built$layout$panel_scales_x[[1]]$get_limits()
+  labels <- unique(data.table::as.data.table(alluv_dt)[
+    !is.na(label_x),
+    c(cluster_id, window_column, "label_x"),
+    with = FALSE
+  ])
+  labels[, x := match(as.character(labels[[window_column]]), windows)]
+  labels[, stratum := as.character(labels[[cluster_id]])]
+  blocks <- data.table::data.table(
+    x = strata$x,
+    stratum = as.character(strata$stratum),
+    y = (strata$ymin + strata$ymax) / 2,
+    fill = strata$fill
+  )
+  merge(labels, blocks, by = c("x", "stratum"))
 }
