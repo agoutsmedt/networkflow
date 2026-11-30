@@ -87,3 +87,33 @@ test_that("nb_terms is the maximum number of terms of each group", {
     expect_equal(max(table(terms$cluster_leiden)), k)
   }
 })
+
+test_that("a node repeated in a group is counted once (issue #2)", {
+  withr::local_options(rlib_message_verbosity = "verbose")
+  # Node 1 stays in cluster A over two windows: its terms must not weigh more
+  # than those of node 2, present once.
+  w1 <- tidygraph::tbl_graph(nodes = data.frame(id = c("1", "2"), group = "A",
+                                                title = c("oil shock", "money rules")))
+  w2 <- tidygraph::tbl_graph(nodes = data.frame(id = c("1", "3"), group = c("A", "B"),
+                                                title = c("oil shock", "wage rules")))
+  args <- list(text_columns = "title", grouping_columns = "group", n_gram = 1,
+               ngrams_filter = 1, clean_word_method = "none", nb_terms = 10)
+  # Terms appearing once in their group are dropped: once counted once, "oil"
+  # disappears from A, while "rules" is not specific to A.
+  expect_message(by_text <- do.call(extract_tfidf, c(list(list(w1, w2)), args)), "node_id")
+  expect_false("oil" %in% by_text$term)
+  by_id <- do.call(extract_tfidf, c(list(list(w1, w2), node_id = "id"), args))
+  expect_equal(by_id, by_text)
+
+  # A data frame without node_id is taken as it is: a repeated row counts.
+  stacked <- data.frame(group = c("A", "A", "A", "B"),
+                        title = c("oil shock", "oil shock", "money rules", "wage rules"))
+  expect_equal(do.call(extract_tfidf, c(list(stacked), args))[term == "oil"]$n, 2)
+
+  # Same counts as the stacked table without the repeated row.
+  nodes <- data.frame(id = c("1", "2", "3"), group = c("A", "A", "B"),
+                      title = c("oil shock", "money rules", "wage rules"))
+  expect_equal(by_id, do.call(extract_tfidf, c(list(nodes), args)))
+  expect_error(extract_tfidf(nodes, "title", "group", node_id = c("id", "group")), "single column")
+  expect_error(extract_tfidf(nodes, "title", "group", node_id = "missing"))
+})

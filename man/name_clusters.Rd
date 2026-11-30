@@ -112,7 +112,10 @@ description with \code{cat()}. \code{FALSE} (default) names the clusters.}
 of \code{name_dynamic_clusters}.}
 
 \item{...}{For \code{"tf-idf"}, other arguments of \code{\link[=extract_tfidf]{extract_tfidf()}} (e.g.
-\code{clean_word_method}, \code{n_gram}, \code{ngrams_filter}). Must be empty for the
+\code{clean_word_method}, \code{n_gram}, \code{ngrams_filter}, \code{node_id}). With
+\code{name_dynamic_clusters = TRUE}, a node present in several windows of a
+cluster is counted once: by its identifier if \code{node_id} is given, else
+by its texts. Must be empty for the
 other methods (a misspelt argument is an error).}
 }
 \value{
