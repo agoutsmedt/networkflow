@@ -53,6 +53,8 @@
 <ul><li>
 <code><a href="../reference/extract_tfidf.html">extract_tfidf()</a></code> counted a node once per window when given a list of graphs: a node staying in the same dynamic cluster over several windows weighed more in the tf-idf of that cluster than a node present once (<a href="https://github.com/agoutsmedt/networkflow/issues/2" class="external-link">#2</a>). Each node is now counted once per group: by its identifier, given in the new <code>node_id</code> argument, or else by its group and texts. <code><a href="../reference/name_clusters.html">name_clusters()</a></code> with <code>method = "tf-idf"</code> and <code>name_dynamic_clusters = TRUE</code> does the same.</li>
 <li>The documentation of <code>compute_size</code> in <code><a href="../reference/build_network.html">build_network()</a></code> and <code><a href="../reference/build_dynamic_networks.html">build_dynamic_networks()</a></code> explains what the <code>target_id</code> column of the nodes table must contain: the identifier of each node as a target, one value per node, so that <code>source_id</code> stays unique (<a href="https://github.com/agoutsmedt/networkflow/issues/4" class="external-link">#4</a>).</li>
+<li>
+<code><a href="../reference/plot_alluvial.html">plot_alluvial()</a></code> placed the labels at the wrong height: each label was drawn at half the height of its cluster’s block, as if the block started at the bottom of the window, whatever the clusters stacked below it (<code>prepare_label = TRUE</code>, or a <code>label_x</code> column). Labels are now placed at the centre of the block of their cluster, read from the strata of the plot.</li>
 </ul></div>
 </div>
     <div class="section level2">

@@ -161,7 +161,8 @@ plot.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Labels are drawn with <a href="https://ggrepel.slowkow.com/" class="external-link"><code>ggrepel</code></a>, which must be installed, when <code>alluv_dt</code>
-has a <code>label_x</code> column. Small clusters clutter alluvials: filtering the
+has a <code>label_x</code> column. Each label is placed at the centre of the block of
+its cluster, in the window chosen by <code><a href="prepare_label_networks.html">prepare_label_alluvial()</a></code>. Small clusters clutter alluvials: filtering the
 table on <code>share_cluster_max</code> or <code>length_cluster</code> (see
 <code><a href="networks_to_alluv.html">networks_to_alluv()</a></code>) before plotting keeps the main ones.</p>
 <p>The alluvial method was initiated by Alexandre Truc.</p>

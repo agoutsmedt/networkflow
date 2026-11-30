@@ -116,9 +116,12 @@ A ggplot object.
 ## Details
 
 Labels are drawn with [`ggrepel`](https://ggrepel.slowkow.com/), which
-must be installed, when `alluv_dt` has a `label_x` column. Small
-clusters clutter alluvials: filtering the table on `share_cluster_max`
-or `length_cluster` (see
+must be installed, when `alluv_dt` has a `label_x` column. Each label is
+placed at the centre of the block of its cluster, in the window chosen
+by
+[`prepare_label_alluvial()`](https://agoutsmedt.github.io/networkflow/reference/prepare_label_networks.md).
+Small clusters clutter alluvials: filtering the table on
+`share_cluster_max` or `length_cluster` (see
 [`networks_to_alluv()`](https://agoutsmedt.github.io/networkflow/reference/networks_to_alluv.md))
 before plotting keeps the main ones.
 
