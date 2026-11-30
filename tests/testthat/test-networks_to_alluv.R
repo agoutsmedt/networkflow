@@ -81,3 +81,35 @@ test_that("the refinement of the order removes crossings, and windows keep the o
   table <- suppressMessages(networks_to_alluv(graphs, "dynamic_cluster", "id"))
   expect_equal(levels(table$window), c("2", "10", "3"))
 })
+
+test_that("plot_alluvial puts each label on the block of its cluster", {
+  skip_if_not_installed("ggalluvial")
+  skip_if_not_installed("ggrepel")
+  # Clusters labelled in different windows, below or above unlabelled ones:
+  # a label stacked with the labelled rows only would sit at half the height
+  # of its own block, as if the block started at the bottom of the window.
+  windows <- paste0("w", 1:5)
+  members <- list(
+    A = list(windows = windows, ids = paste0("a", 1:3)),
+    B = list(windows = c("w1", "w2"), ids = paste0("b", 1:4)),
+    C = list(windows = c("w4", "w5"), ids = paste0("c", 1:2)),
+    D = list(windows = windows, ids = paste0("d", 1:5))
+  )
+  alluv <- data.table::rbindlist(lapply(names(members), function(cluster) {
+    data.table::CJ(window = members[[cluster]]$windows, id = members[[cluster]]$ids)[, cluster := cluster]
+  }))
+  alluv[, window := factor(window, levels = windows)]
+  alluv[, cluster_label := paste("label", cluster)]
+  alluv[, y_alluv := 1 / .N, by = window] # as in networks_to_alluv()
+  plot <- plot_alluvial(alluv, "cluster", "id", prepare_label = TRUE)
+  built <- ggplot2::ggplot_build(plot)
+  strata <- built$data[[1]]
+  labels <- built$data[[length(built$data)]]
+  expect_equal(nrow(labels), 4)
+  for (i in seq_len(nrow(labels))) {
+    cluster <- sub("label ", "", labels$label[i])
+    block <- strata[as.character(strata$stratum) == cluster & strata$x == labels$x[i], ]
+    expect_equal(nrow(block), 1)
+    expect_equal(labels$y[i], (block$ymin + block$ymax) / 2)
+  }
+})

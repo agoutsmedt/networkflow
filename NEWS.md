@@ -34,6 +34,12 @@
   `build_dynamic_networks()` explains what the `target_id` column of the
   nodes table must contain: the identifier of each node as a target, one
   value per node, so that `source_id` stays unique (#4).
+- `plot_alluvial()` placed the labels at the wrong height: each label was
+  drawn at half the height of its cluster's block, as if the block started
+  at the bottom of the window, whatever the clusters stacked below it
+  (`prepare_label = TRUE`, or a `label_x` column). Labels are now placed at
+  the centre of the block of their cluster, read from the strata of the
+  plot.
 
 # networkflow 0.1.0 (first CRAN release)
 
