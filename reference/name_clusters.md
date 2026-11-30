@@ -172,8 +172,11 @@ name_clusters(
 
   For `"tf-idf"`, other arguments of
   [`extract_tfidf()`](https://agoutsmedt.github.io/networkflow/reference/extract_tfidf.md)
-  (e.g. `clean_word_method`, `n_gram`, `ngrams_filter`). Must be empty
-  for the other methods (a misspelt argument is an error).
+  (e.g. `clean_word_method`, `n_gram`, `ngrams_filter`, `node_id`). With
+  `name_dynamic_clusters = TRUE`, a node present in several windows of a
+  cluster is counted once: by its identifier if `node_id` is given, else
+  by its texts. Must be empty for the other methods (a misspelt argument
+  is an error).
 
 ## Value
 

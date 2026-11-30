@@ -417,27 +417,27 @@ cluster_stats <- unique(alluv_dt[, c("dynamic_cluster_leiden", "cluster_label",
 cluster_stats[order(-cluster_stats$length_cluster), ]
 ```
 
-        dynamic_cluster_leiden                                      cluster_label
-                        <char>                                             <char>
-     1:                  cl_50 oil price, monetary alternative, great stagflation
-     2:                  cl_53                              rise, peacetime, poor
-     3:                   cl_4        policy revisit, shock wage, wage stickiness
-     4:                   cl_1                     productivity, growth, slowdown
-     5:                  cl_62                       rule, trap hypothesis, shift
-     6:                  cl_43                            north, america, genesis
-     7:                   cl_2                      control, program, price level
-     8:                  cl_80                   origin, great inflation, history
-     9:                  cl_12              acceleration, postwar unite, practice
-    10:                  cl_15   unemployment, employment, stagflation persistent
-    11:                  cl_99                   great inflation, origin, history
-    12:                   cl_3                  unemployment, model, inflationary
-    13:                   cl_6                 employment, import, macro economic
-    14:                  cl_38             comparative, macroeconomics, condition
-    15:                   cl_5                          acceleration, wage, price
-    16:                  cl_29             international, world inflation, energy
-    17:                  cl_34                        world inflation, oil, price
-    18:                 cl_103                            rule, natural, monetary
-    19:                 cl_107                              rule, taylor, natural
+        dynamic_cluster_leiden                          cluster_label
+                        <char>                                 <char>
+     1:                  cl_50                oil price, great, shock
+     2:                  cl_53          great inflation, time, change
+     3:                   cl_4        supply shock, stagflation, wage
+     4:                   cl_1            productivity, slowdown, oil
+     5:                  cl_62            rule, taylor, stabilization
+     6:                  cl_43            disinflation, change, great
+     7:                   cl_2               alternative, rate, 1970s
+     8:                  cl_80      great inflation, federal, history
+     9:                  cl_12     acceleration, inflationary, import
+    10:                  cl_15       unemployment, employment, import
+    11:                  cl_99        great inflation, rule, monetary
+    12:                   cl_3            unemployment, import, model
+    13:                   cl_6       employment, acceleration, import
+    14:                  cl_38            oil, stagflation, inflation
+    15:                   cl_5              acceleration, wage, price
+    16:                  cl_29 international, world inflation, energy
+    17:                  cl_34            world inflation, oil, price
+    18:                 cl_103                rule, natural, monetary
+    19:                 cl_107                  rule, taylor, natural
         share_cluster_max length_cluster
                     <num>          <int>
      1:             37.50             18

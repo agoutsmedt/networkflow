@@ -233,7 +233,10 @@ of <code>name_dynamic_clusters</code>.</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>For <code>"tf-idf"</code>, other arguments of <code><a href="extract_tfidf.html">extract_tfidf()</a></code> (e.g.
-<code>clean_word_method</code>, <code>n_gram</code>, <code>ngrams_filter</code>). Must be empty for the
+<code>clean_word_method</code>, <code>n_gram</code>, <code>ngrams_filter</code>, <code>node_id</code>). With
+<code>name_dynamic_clusters = TRUE</code>, a node present in several windows of a
+cluster is counted once: by its identifier if <code>node_id</code> is given, else
+by its texts. Must be empty for the
 other methods (a misspelt argument is an error).</p></dd>
 
 </dl></div>

@@ -202,7 +202,15 @@ build_dynamic_networks(
   Logical. If `TRUE`, adds a `node_size` column: the number of times
   each node is a target of the sources of the same window (for a
   coupling network, the number of citations received within the corpus).
-  It requires `nodes` to contain the `target_id` column.
+  For such networks, it requires `nodes` to contain the `target_id`
+  column: the identifier of each node when it is a target (e.g. the
+  identifier of an article in the reference table), one value per row,
+  so that `source_id` stays unique. When documents have the same
+  identifier as sources and as targets, it is a copy of `source_id`
+  (`nodes$target_id <- nodes$source_id`). Nodes never cited have `NA`
+  and a size of 0. When nodes are linked through their own links
+  (co-citation, `time_in`), the size is the number of distinct targets
+  of each node and the column is not needed.
 
 - keep_singleton:
 

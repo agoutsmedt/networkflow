@@ -23,6 +23,7 @@ extract_tfidf(
   text_columns,
   grouping_columns,
   grouping_across_list = FALSE,
+  node_id = NULL,
   n_gram = 2L,
   stopwords_type = "smart",
   stopwords_vector = NULL,
@@ -56,6 +57,18 @@ extract_tfidf(
   the graph to the groups, so that each cluster of each window is a
   separate document. Not needed for identifiers that are already unique
   across the list, such as dynamic clusters.
+
+- node_id:
+
+  Optional character scalar, the node column with the node identifiers.
+  If given, each node is counted once in each group, however many rows
+  it has there. Useful for a list of graphs: a node that stays in the
+  same dynamic cluster over several windows has one row per window.
+  Without `node_id`, the rows of a list of graphs (with
+  `grouping_across_list = FALSE`) that have the same group and the same
+  text are counted once (with a message), so two different nodes with
+  the same texts in a group are also counted once: give `node_id` to
+  avoid it.
 
 - n_gram:
 

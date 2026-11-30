@@ -33,6 +33,27 @@
   [`extract_tfidf()`](https://agoutsmedt.github.io/networkflow/reference/extract_tfidf.md)
   with `method = "tf-idf"`.
 
+### Bug fixes
+
+- [`extract_tfidf()`](https://agoutsmedt.github.io/networkflow/reference/extract_tfidf.md)
+  counted a node once per window when given a list of graphs: a node
+  staying in the same dynamic cluster over several windows weighed more
+  in the tf-idf of that cluster than a node present once
+  ([\#2](https://github.com/agoutsmedt/networkflow/issues/2)). Each node
+  is now counted once per group: by its identifier, given in the new
+  `node_id` argument, or else by its group and texts.
+  [`name_clusters()`](https://agoutsmedt.github.io/networkflow/reference/name_clusters.md)
+  with `method = "tf-idf"` and `name_dynamic_clusters = TRUE` does the
+  same.
+- The documentation of `compute_size` in
+  [`build_network()`](https://agoutsmedt.github.io/networkflow/reference/build_network.md)
+  and
+  [`build_dynamic_networks()`](https://agoutsmedt.github.io/networkflow/reference/build_dynamic_networks.md)
+  explains what the `target_id` column of the nodes table must contain:
+  the identifier of each node as a target, one value per node, so that
+  `source_id` stays unique
+  ([\#4](https://github.com/agoutsmedt/networkflow/issues/4)).
+
 ## networkflow 0.1.0 (first CRAN release)
 
 CRAN release: 2026-11-28
