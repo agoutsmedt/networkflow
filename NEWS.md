@@ -22,6 +22,19 @@
   does not use (a misspelt argument was ignored silently), except for the
   arguments of `extract_tfidf()` with `method = "tf-idf"`.
 
+## Bug fixes
+
+- `extract_tfidf()` counted a node once per window when given a list of
+  graphs: a node staying in the same dynamic cluster over several windows
+  weighed more in the tf-idf of that cluster than a node present once (#2).
+  Each node is now counted once per group: by its identifier, given in the
+  new `node_id` argument, or else by its group and texts. `name_clusters()`
+  with `method = "tf-idf"` and `name_dynamic_clusters = TRUE` does the same.
+- The documentation of `compute_size` in `build_network()` and
+  `build_dynamic_networks()` explains what the `target_id` column of the
+  nodes table must contain: the identifier of each node as a target, one
+  value per node, so that `source_id` stays unique (#4).
+
 # networkflow 0.1.0 (first CRAN release)
 
 Earlier development steps are numbered 0.0.9.900x, from the first step

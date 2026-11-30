@@ -116,3 +116,24 @@ test_that("empty windows go through naming and plotting", {
   plots <- suppressMessages(plot_networks(laid_out, cluster_label_column = "cluster_label", node_size_column = NULL))
   expect_s3_class(plots$w2, "ggplot")
 })
+
+test_that("tf-idf labels of dynamic clusters count a repeated node once (issue #2)", {
+  withr::local_options(rlib_message_verbosity = "verbose")
+  # In cluster A, "oil shock" (node 1) is present in both windows, "money" in
+  # one: counted once, every word of A appears once and none is kept, so A
+  # gets no tf-idf label. Counted twice, "oil" and "shock" would name A.
+  w1 <- tidygraph::tbl_graph(nodes = data.frame(id = c("1", "2"), cl = "A",
+                                                title = c("oil shock", "money")))
+  w2 <- tidygraph::tbl_graph(nodes = data.frame(id = c("1", "3", "4"), cl = c("A", "B", "B"),
+                                                title = c("oil shock", "wage rules", "wage policy rules")))
+  name <- function(...) {
+    named <- name_clusters(list(w1, w2), method = "tf-idf", name_dynamic_clusters = TRUE,
+                           cluster_id = "cl", text_columns = "title", n_gram = 1,
+                           ngrams_filter = 1, clean_word_method = "none", ...)
+    unique(dplyr::bind_rows(lapply(named, tidygraph::as_tibble))[c("cl", "cluster_label")])
+  }
+  expect_message(labels <- name(), "counted once")
+  expect_equal(labels$cluster_label[labels$cl == "A"], "no_name")
+  expect_match(labels$cluster_label[labels$cl == "B"], "wage")
+  expect_equal(name(node_id = "id"), labels)
+})

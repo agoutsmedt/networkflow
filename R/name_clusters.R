@@ -87,7 +87,10 @@
 #' @param name_merged_clusters `r lifecycle::badge("deprecated")` Former name
 #'   of `name_dynamic_clusters`.
 #' @param ... For `"tf-idf"`, other arguments of [extract_tfidf()] (e.g.
-#'   `clean_word_method`, `n_gram`, `ngrams_filter`). Must be empty for the
+#'   `clean_word_method`, `n_gram`, `ngrams_filter`, `node_id`). With
+#'   `name_dynamic_clusters = TRUE`, a node present in several windows of a
+#'   cluster is counted once: by its identifier if `node_id` is given, else
+#'   by its texts. Must be empty for the
 #'   other methods (a misspelt argument is an error).
 #'
 #' @details
@@ -434,6 +437,13 @@ name_clusters <- function(graphs,
     } else if (method == "tf-idf") {
       # More terms than needed are extracted, so that terms overlapping a better
       # one can be skipped ("business" after "business cycle").
+      # Dynamic clusters: a node present in several windows of a cluster is
+      # counted once (by its identifier if `node_id` is given in `...`, else
+      # by its texts), as in extract_tfidf() for a list of graphs.
+      if (".nf_window" %in% names(nodes) && is.null(list(...)$node_id)) {
+        inform_dedup_by_text()
+        nodes <- nodes[!duplicated(nodes[c(cluster_id, text_columns)]), , drop = FALSE]
+      }
       terms <- extract_tfidf(nodes, grouping_columns = cluster_id, text_columns = text_columns,
                              nb_terms = 4 * nb_terms_label, ...)
       terms <- terms[order(-tf_idf), .SD, by = cluster_id, env = list(cluster_id = cluster_id)]

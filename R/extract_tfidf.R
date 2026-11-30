@@ -27,6 +27,14 @@
 #'   `TRUE` adds the name of the graph to the groups, so that each cluster of
 #'   each window is a separate document. Not needed for identifiers that are
 #'   already unique across the list, such as dynamic clusters.
+#' @param node_id Optional character scalar, the node column with the node
+#'   identifiers. If given, each node is counted once in each group, however
+#'   many rows it has there. Useful for a list of graphs: a node that stays in
+#'   the same dynamic cluster over several windows has one row per window.
+#'   Without `node_id`, the rows of a list of graphs (with
+#'   `grouping_across_list = FALSE`) that have the same group and the same
+#'   text are counted once (with a message), so two different nodes with the
+#'   same texts in a group are also counted once: give `node_id` to avoid it.
 #' @param n_gram Integer, the maximum length of n-grams (2 by default:
 #'   words and pairs of words).
 #' @param stopwords_type Character scalar, the stop word list of
@@ -97,6 +105,7 @@ extract_tfidf <- function(data,
                           text_columns,
                           grouping_columns,
                           grouping_across_list = FALSE,
+                          node_id = NULL,
                           n_gram = 2L,
                           stopwords_type = "smart",
                           stopwords_vector = NULL,
@@ -117,6 +126,12 @@ extract_tfidf <- function(data,
     rlang::check_installed("textstem", reason = "to lemmatise or stem words.")
   }
 
+  if (!is.null(node_id) && !rlang::is_string(node_id)) {
+    cli::cli_abort("{.arg node_id} must be a single column name, not {.obj_type_friendly {node_id}}.")
+  }
+
+  stacked <- FALSE # rows of several graphs, groups shared across them
+
   # One table of nodes, whatever the input. as.data.table() on a data frame or
   # a node table returns a copy: the user's data are not modified.
   if (inherits(data, "tbl_graph")) {
@@ -125,17 +140,30 @@ extract_tfidf <- function(data,
     dt <- data.table::as.data.table(data)
     if (data.table::is.data.table(data)) dt <- data.table::copy(dt)
   } else if (is.list(data) && all(vapply(data, inherits, logical(1), what = "tbl_graph"))) {
+    stacked <- !grouping_across_list
     dt <- data.table::rbindlist(lapply(data, function(graph) data.table::as.data.table(node_table(graph))),
                                 idcol = "list_names", fill = TRUE)
     if (grouping_across_list) grouping_columns <- c("list_names", grouping_columns)
   } else {
     cli::cli_abort("{.arg data} must be a {.cls tbl_graph}, a list of {.cls tbl_graph}s or a data frame.")
   }
-  check_columns(dt, c(text_columns, grouping_columns), "data")
+  check_columns(dt, c(text_columns, grouping_columns, node_id), "data")
 
   # Texts: several columns are pasted together; missing texts are empty.
   texts <- lapply(dt[, .SD, .SDcols = text_columns], function(x) ifelse(is.na(x), "", as.character(x)))
   dt[, text := do.call(paste, c(texts, sep = ". "))]
+
+  # A node repeated in a group (a node staying in a dynamic cluster over
+  # several windows has one row per window) is counted once: otherwise the
+  # terms of the nodes that stay longest would weigh more (issue #2). Without
+  # identifiers, rows of stacked graphs with the same group and text are taken
+  # to be the same node.
+  if (!is.null(node_id)) {
+    dt <- unique(dt, by = c(grouping_columns, node_id))
+  } else if (stacked) {
+    inform_dedup_by_text()
+    dt <- unique(dt, by = c(grouping_columns, "text"))
+  }
   dt <- dt[, .SD, .SDcols = c(grouping_columns, "text")]
 
   if (is.null(stopwords_vector)) {
@@ -189,4 +217,15 @@ extract_tfidf <- function(data,
     dplyr::ungroup() %>%
     dplyr::select(-document) %>%
     data.table::as.data.table()
+}
+
+# Without node identifiers, the rows of stacked windows are matched by their
+# texts: two distinct nodes of a group with the same texts (e.g. "Book
+# reviews") are then counted once. Said once per session.
+inform_dedup_by_text <- function() {
+  cli::cli_inform(
+    c("i" = "A node present in several windows of a group is counted once, recognised by its texts: two different nodes with the same texts are counted once too.",
+      " " = "Give the column of node identifiers in {.arg node_id} to match nodes exactly."),
+    .frequency = "once", .frequency_id = "networkflow_tfidf_node_id"
+  )
 }
